@@ -1,0 +1,29 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "publicQueue": {
+      "$office": {
+        ".read": "auth != null",
+        ".write": false
+      }
+    },
+    "queues": {
+      "$office": {
+        "tickets": {
+          ".read": "auth != null && auth.token.email === 'REPLACE_WITH_STAFF_EMAIL'",
+          "$ticketId": {
+            ".read": "auth != null && (data.child('ownerUid').val() === auth.uid || auth.token.email === 'REPLACE_WITH_STAFF_EMAIL')",
+            ".write": false
+          }
+        }
+      }
+    },
+    "ticketLookup": {
+      "$ticketId": {
+        ".read": "auth != null && data.child('ownerUid').val() === auth.uid",
+        ".write": false
+      }
+    }
+  }
+}

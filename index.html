@@ -1,0 +1,1622 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b70">
+<title>ShaoRmVs Smart Queue</title>
+<style>
+:root{
+  --navy:#102b50;--blue:#1769aa;--blue2:#2d84d8;--pale:#edf5ff;
+  --ink:#17263c;--muted:#718096;--line:#e2eaf3;--green:#087f5b;
+  --red:#b42318;--amber:#a15c00;--bg:#f4f7fb;--white:#fff;
+  --shadow:0 12px 32px rgba(25,55,90,.07);
+}
+*{
+  box-sizing:border-box;
+}
+body{
+
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+}
+button,input,select{
+  font:inherit;
+}
+button{
+  cursor:pointer;
+}
+button:disabled{
+}
+.hidden{
+  display:none!important;
+}
+.app-header{
+  height:76px;
+  background:#fff;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 clamp(16px,4vw,54px);
+  gap:16px;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+.brand-mark{
+  width:90px;
+  height:60px;
+  border-radius:13px;
+  background:black;
+  color:#fff;
+  display:grid;
+  place-items:center;
+  font-weight:900;
+  font-size:19px;
+  box-shadow:0 6px 14px #1769aa30;
+}
+.brand-name{
+  font-size:17px;
+  font-weight:850;
+  letter-spacing:-.3px;
+}
+.brand-sub{
+  font-size:12px;
+  color:var(--muted);
+  margin-top:1px;
+}
+.header-actions{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.connection{
+  font-size:12px;
+  color:var(--muted);
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#d49a23;
+  display:inline-block;
+  flex-shrink:0;
+}
+.dot.online{
+  background:#10a875;
+}
+.btn{
+  border:0;
+  border-radius:11px;
+  padding:11px 15px;
+  font-weight:750;
+  background:var(--blue);
+  color:#fff;
+  transition:.15s;
+}
+.btn:hover{
+  filter:brightness(.96);
+  transform:translateY(-1px);
+}
+.btn.secondary{
+  background:#eaf2fb;
+  color:var(--navy);
+}
+.btn.ghost{
+  background:#fff;
+  color:var(--navy);
+  border:1px solid var(--line);
+}
+.btn.danger{
+  background:#fff0ef;
+  color:var(--red);
+}
+.btn.small{
+  padding:8px 11px;
+  font-size:13px;
+}
+main{
+  max-width:1240px;
+  margin:0 auto;
+  padding:30px clamp(16px,3vw,34px) 54px;
+}
+.hero{
+  background-image:url(logo.png) ;
+  border-radius:22px;
+  color:#fff;
+  padding:clamp(24px,4vw,42px);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:24px;
+  overflow:hidden;
+  position:relative;
+  box-shadow:var(--shadow);
+}
+.hero:after{
+  content:"";
+  position:absolute;
+  width:270px;
+  height:270px;
+  border:1px solid #ffffff20;
+  border-radius:50%;
+  right:-70px;
+  top:-105px;
+  box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff06;
+}
+.hero-copy{
+  position:relative;
+  z-index:1;
+  max-width:680px;
+}
+.eyebrow{
+  text-transform:uppercase;
+  font-size:11px;
+  letter-spacing:1.6px;
+  font-weight:850;
+  color:#c8e2ff;
+}
+.hero h1{
+  font-size:clamp(26px,4vw,39px);
+  line-height:1.15;
+  letter-spacing:-1px;
+  margin:10px 0;
+}
+.hero p{
+  color:#e2efff;
+  margin:0;
+  max-width:560px;
+}
+.hero-icon{
+  position:relative;
+  z-index:1;
+  width:104px;
+  height:104px;
+  display:grid;
+  place-items:center;
+  border-radius:26px;
+  background:#ffffff18;
+  border:1px solid #ffffff30;
+  font-size:48px;
+  flex-shrink:0;
+}
+.page-heading{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:16px;
+  margin:0 0 22px;
+}
+.page-heading h1{
+  font-size:28px;
+  letter-spacing:-.7px;
+  margin:0
+}
+.page-heading p{
+  color:var(--muted);
+  margin:5px 0 0;
+}
+.section-label{
+  font-size:12px;
+  font-weight:850;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin:28px 0 12px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  gap:18px;
+  margin-top:22px;
+}
+.card{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:22px;
+  box-shadow:var(--shadow);
+  min-width:0;
+}
+.span-4{
+  grid-column:span 4;
+}
+.span-5{
+  grid-column:span 5;
+}
+.span-6{
+  grid-column:span 6;
+}
+.span-7{
+  grid-column:span 7;}
+  .span-8{
+    grid-column:span 8;
+  }
+  .span-12{
+    grid-column:span 12}
+.card-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+  margin-bottom:18px;
+}
+.card h2{
+  font-size:17px;
+  letter-spacing:-.25px;
+  margin:0;
+}
+.card-sub{
+}
+.tag{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 9px;
+  border-radius:99px;
+  background:#e7f7f0;
+  color:#08744f;
+  font-size:11px;
+  font-weight:850;
+  white-space:nowrap;
+}
+.tag.blue{
+  background:#eaf3ff;
+  color:#175ca0;
+}
+  .tag.amber{
+    background:#fff5df;
+    color:#8d5600;
+  }
+  .tag.gray{
+    background:#eef2f6;
+    color:#566579;
+  }
+label{
+  display:block;
+  font-size:13px;
+  font-weight:750;
+  margin:15px 0 7px;
+}
+input,select{
+  width:100%;
+  border:1px solid #d4dfeb;
+  border-radius:11px;
+  padding:12px 13px;
+  background:#fff;
+  color:var(--ink);
+  outline:none;
+}
+input:focus,select:focus{
+  border-color:#5597d5;
+  box-shadow:0 0 0 3px #1769aa18;
+}
+.field-help{
+  font-size:12px;
+  color:var(--muted);
+  margin-top:6px;
+}
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0 14px;
+}
+.full{
+  grid-column:1/-1;
+}
+.check-row{
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  font-size:12px;
+  color:var(--muted);
+  margin-top:14px;
+}
+.check-row input{
+  width:16px;
+  margin-top:3px;
+}
+.btn-block{
+  width:100%;
+  margin-top:18px;
+}
+.stat-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+}
+.stat-card{
+  padding:18px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:16px;
+  box-shadow:var(--shadow);
+}
+.stat-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:750;
+}
+.stat-icon{
+  width:34px;
+  height:34px;
+  border-radius:11px;
+  background:#edf5ff;
+  color:var(--blue);
+  display:grid;
+  place-items:center;
+  font-size:17px;
+}
+.stat-number{
+  font-size:30px;
+  font-weight:900;
+  letter-spacing:-1px;
+  margin-top:12px;
+  line-height:1.1;
+}
+.stat-note{
+  font-size:12px;
+  color:var(--muted);
+  margin-top:7px;
+}
+.ticket-display{
+  background:linear-gradient(135deg,#edf5ff,#f7fbff);
+  border:1px dashed #a8c9ea;
+  border-radius:15px;
+  padding:20px;
+  text-align:center;
+  margin-top:16px;
+}
+.ticket-display .ticket-number{
+  font-size:34px;
+  font-weight:900;
+  color:var(--navy);
+  letter-spacing:-1px;
+}
+.ticket-display .muted{
+  font-size:12px;
+  color:var(--muted);
+}
+.queue-position-card{
+  margin-top:16px;
+  padding:18px;
+  border:1px solid #b8d6f4;
+  border-radius:16px;
+  background:linear-gradient(135deg,#edf5ff,#f8fbff);
+  text-align:center;
+}
+.queue-position-label{
+  font-size:12px;
+  font-weight:850;
+  letter-spacing:.8px;
+  text-transform:uppercase;
+  color:#526b86;
+}
+.queue-position-number{
+  font-size:clamp(42px,7vw,64px);
+  line-height:1.05;
+  font-weight:950;
+  letter-spacing:-2px;
+  color:var(--navy);
+  margin:8px 0;
+}
+.queue-position-detail{
+  font-size:13px;
+  color:var(--muted);
+}
+
+.queue-current{
+  background:#f4f9ff;
+  border:1px solid #deebf9;
+  border-radius:14px;
+  padding:17px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+}
+.queue-current .number{
+  font-size:28px;
+  font-weight:900;
+  color:var(--navy);
+}
+.queue-list{
+  list-style:none;
+  padding:0;
+  margin:0;
+}
+.queue-list li{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 0;
+  border-bottom:1px solid #edf1f6
+}
+.queue-list li:last-child{
+  border-bottom:0;
+}
+.queue-ticket{
+  font-weight:850;
+  color:var(--navy);
+}
+.queue-meta{
+  font-size:12px;
+  color:var(--muted);
+}
+.empty{
+  padding:22px 12px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+}
+.result{
+  padding:13px 14px;
+  background:#edf7f2;
+  color:#086748;
+  border-radius:12px;
+  font-size:13px;
+  margin-top:15px;
+  overflow-wrap:anywhere;
+}
+.result.error{
+  background:#fff0ef;
+  color:#a1221a;
+}
+.table-wrap{
+  overflow:auto;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+}
+th,td{text-align:left;
+  padding:12px 10px;
+  border-bottom:1px solid #edf1f6;
+  white-space:nowrap;
+}
+th{
+  color:var(--muted);
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.6px;
+}
+td{
+  color:#34445a;
+}
+.status-pill{
+  display:inline-block;
+  padding:4px 8px;
+  border-radius:99px;
+  font-size:11px;
+  font-weight:850;
+  background:#fff3dc;color:#8b5a00}
+.status-pill.serving{
+  background:#e8f2ff;
+  color:#155da4;
+}
+.status-pill.completed{
+  background:#e7f7f0;
+  color:#08744f}
+  .status-pill.skipped{
+    background:#f0f1f4;
+    color:#667085;
+  }
+.staff-layout{
+  display:grid;
+  grid-template-columns:220px minmax(0,1fr);
+  gap:22px;
+}
+.sidebar{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:18px;
+  height:max-content;
+  box-shadow:var(--shadow);
+}
+.sidebar-label{
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:1.2px;
+  color:#98a4b4;
+  font-weight:900;
+  margin:8px 10px 10px;
+}
+.nav-item{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:12px 11px;
+  border-radius:11px;
+  color:#526176;
+  font-weight:750;
+  font-size:13px;
+  margin:4px 0;
+}
+.nav-item.active{
+  background:#eaf3ff;
+  color:#145c9f;
+}
+.nav-symbol{
+  width:23px;
+  text-align:center;
+  font-size:16px;
+}
+.staff-main{
+  min-width:0;
+}
+.staff-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-bottom:20px;
+}
+.staff-top h1{
+  font-size:27px;
+  margin:0;
+  letter-spacing:-.7px;
+}
+.staff-top p{
+  color:var(--muted);
+  margin:4px 0 0;
+  font-size:13px;
+}
+.staff-tools{
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+.staff-tools select{
+  min-width:175px;
+}
+.action-row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap
+}
+.action-row .btn{
+  flex:1;
+  min-width:130px;
+}
+.current-ticket{
+  background:linear-gradient(120deg,#102b50,#1769aa);
+  color:#fff;
+  border-radius:17px;
+  padding:22px;
+}
+.current-ticket .muted{
+  color:#d5e8fb;
+}
+.current-ticket .big-number{
+  font-size:38px;
+  font-weight:900;
+  line-height:1.15;
+  margin:9px 0;
+}
+.current-ticket .name{
+  font-size:17px;
+  font-weight:800;
+}
+.current-ticket .ticket-actions{
+  display:flex;
+  gap:9px;
+  margin-top:17px;
+}
+.current-ticket .ticket-actions .btn{
+  flex:1;
+}
+.current-ticket .btn{
+  background:#fff;
+  color:var(--navy);
+}
+.current-ticket .btn.secondary{
+  background:#ffffff20;
+  color:#fff;
+  border:1px solid #ffffff40;
+}
+.staff-login-wrap{
+  max-width:500px;
+  margin:35px auto;
+}
+.login-mark{
+  width:90px;
+  height:60px;
+  border-radius:17px;
+  background:BLACK;
+  color:#fff;
+  display:grid;
+  place-items:center;
+  font-size:24px;
+  font-weight:900;
+  margin-bottom:18px;
+}
+.muted{
+  color:var(--muted);
+}
+footer{
+  text-align:center;
+  padding:22px;
+  color:#8a97a8;
+  font-size:12px;
+}
+.notice{
+  padding:12px 14px;
+  border-radius:12px;
+  background:#fff5df;
+  color:#805200;
+  font-size:12px;
+  margin-bottom:18px;
+}
+.notification-panel{
+  position:fixed;
+  right:18px;
+  top:82px;
+  width:min(390px,calc(100vw - 36px));
+  max-height:70vh;
+  overflow:auto;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:16px;
+  box-shadow:0 18px 50px #102b5030;
+  padding:16px;z-index:30;
+}
+.notification-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:10px;
+}
+.notification-item{
+  padding:11px 0;
+  border-bottom:1px solid #edf1f6;
+  font-size:13px;
+}
+.notification-item:last-child{
+  border-bottom:0;
+}
+.notification-item strong{
+  display:block;
+  color:var(--navy);
+  margin-bottom:3px;
+}
+.notification-meta{
+  font-size:11px;
+  color:var(--muted);
+  margin-top:4px;
+}
+.notification-count{
+  display:inline-grid;
+  place-items:center;
+  min-width:19px;
+  height:19px;
+  padding:0 5px;
+  margin-left:4px;
+  border-radius:99px;
+  background:#b42318;
+  color:#fff;
+  font-size:11px;
+  font-weight:850;
+}
+.notification-tools{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:10px 0;
+}
+.notification-tools .btn{
+  flex:1;
+}
+@media(max-width:900px){
+  .span-4,.span-5,.span-6,.span-7,.span-8{
+    grid-column:span 12;
+  }.staff-layout{
+    grid-template-columns:1fr;
+  }
+  .sidebar{
+    display:none;
+  }
+  .stat-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
+@media(max-width:600px){
+  .app-header{
+    height:auto;
+    min-height:70px;
+    padding:12px 15px;
+    }
+    .brand-sub,.connection{
+      display:none;
+      }
+      .header-actions .btn{
+        padding:9px 11px;
+        font-size:12px;
+        }
+        main{
+          padding-top:18px;
+          }
+          .hero{
+            padding:24px;
+            border-radius:17px;
+            }
+            .hero-icon{
+              display:none;
+              }
+              .grid{
+                gap:13px;
+                }
+                .card{
+                  padding:17px;
+                  }
+                  .stat-grid{
+                    gap:8px;
+                    }
+                    .stat-card{
+                      padding:12px;
+                      }
+                      .stat-number{
+                        font-size:25px;
+                        }
+                        .stat-top{
+                          font-size:10px;
+                          align-items:flex-start;
+                          }
+                          .stat-icon{
+                            display:none;
+                            }
+                            .form-grid{
+                              grid-template-columns:1fr;
+                              }
+                              .full{
+                                grid-column:auto;
+                                }
+                                .staff-top{
+                                  align-items:flex-start;
+                                  flex-direction:column;
+                                  }
+                                  .staff-tools{
+                                    width:100%;
+                                    }
+                                    .staff-tools select{
+                                      min-width:0;
+                                      flex:1;
+                                      }
+                                      .current-ticket .ticket-actions{
+                                        flex-direction:column;
+                                        }
+                                        .page-heading{
+                                          align-items:flex-start;
+                                          flex-direction:column;
+                                          }
+                                          }
+</style>
+</head>
+<body>
+  <!-- ShaoRmVs NAVBAR  -->
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-mark">
+      <img src="logo.png" width="75px" height="50px">
+    </div>
+    <div><div class="brand-name">ShaoRmVs Smart Queue App</div>
+    <div class="brand-sub">Student services, made simpler</div>
+  </div>
+  </div>
+  <div class="header-actions">
+    <div class="connection">
+      <span class="dot" id="connectionDot"></span>
+      <span id="connectionText">Connecting to ShaoRmVs…</span>
+    </div>
+    <button class="btn ghost small" id="staffAccessBtn" type="button">Staff sign in</button>
+    <button class="btn ghost small hidden" id="studentAccessBtn" type="button">Student portal</button>
+    <button class="btn ghost small" id="notificationBtn" type="button" aria-expanded="false" aria-controls="notificationPanel">🔔 <span class="notification-count hidden" id="notificationCount">0</span></button>
+  </div>
+</header>
+<!--END OF THE NAVBAR-->
+<div id="notificationPanel" class="notification-panel hidden" role="region" aria-label="Notifications">
+  <div class="notification-head">
+    <strong>Notifications</strong>
+    <button class="btn ghost small" id="closeNotifications" type="button">Close</button>
+  </div>
+  <p class="field-help">Keep this page open to receive live ticket alerts. Browser alerts work when permission is allowed.</p>
+  <!--NOTIFICATION BUTTONS-->
+  <div class="notification-tools">
+    <button class="btn secondary small" id="enableBrowserNotifications" type="button">Enable browser alerts</button>
+    <button class="btn secondary small" id="enableRinging" type="button">Enable ringing sound</button>
+    <button class="btn ghost small" id="clearNotifications" type="button">Clear all</button>
+  </div>
+  <div id="notificationList"><div class="empty">No notifications yet.</div>
+</div>
+  <div id="notificationPermissionMessage" class="field-help" aria-live="polite"></div>
+  <div id="ringingPermissionMessage" class="field-help" aria-live="polite">Allow sound once, then keep this page open while tracking your ticket.</div>
+</div>
+
+<main>
+  <!-- STUDENT PORTAL -->
+  <section id="studentView">
+    <div class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">Malawi Universities · Student services</div>
+        <h1>Spend less time in queues.</h1>
+        <p>Get your digital ticket, follow your place in line, and check which ticket is being served before you visit an office.</p>
+      </div>
+      <div class="hero-icon" aria-hidden="true">🎟️</div>
+    </div>
+
+    <div class="grid">
+      <section class="card span-6">
+        <div class="card-head">
+          <div>
+            <h2>Get a ticket</h2>
+            <p class="card-sub">Join the queue for the service you need.</p>
+          </div>
+          <span class="tag blue">STUDENT</span>
+        </div>
+        <form id="ticketForm">
+          <div class="form-grid">
+            <div class="full"><label for="name">Reg.No</label>
+              <input id="name" maxlength="80" required autocomplete="name" placeholder="Enter your reg.no">
+            </div>
+            <div class="full"><label for="phone">Phone number</label>
+              <input id="phone" maxlength="20" required inputmode="tel" autocomplete="tel" placeholder="+265…">
+              <div class="field-help">Use a number you control. Avoid sharing it on a public screen.</div>
+            </div>
+            <div class="full"><label for="office">Choose office</label>
+              <select id="office">
+                <option>Registry</option>
+                <option>Admissions</option>
+                <option>Finance</option>
+                <option>ICT Support</option>
+                <option>Student Affairs</option>
+                <option>Library</option>
+              </select>
+            </div>
+          </div>
+          <label class="check-row">
+            <input id="smsConsent" type="checkbox">
+            <span>I agree to receive queue SMS messages on this number, if SMS notifications are enabled.</span>
+          </label>
+          <button class="btn btn-block" id="getTicket" type="submit">Get my ticket →</button>
+        </form>
+        <div id="ticketResult" class="result hidden" aria-live="polite">
+
+        </div>
+        <p class="field-help">SMS delivery requires a configured provider and may incur charges.</p>
+      </section>
+
+      <section class="card span-6">
+        <div class="card-head">
+          <div>
+            <h2>Live queue</h2>
+            <p class="card-sub">See the current status for each office.</p>
+          </div>
+          <span class="tag">
+            <span class="dot online"></span> LIVE</span>
+          </div>
+        <label for="watchOffice">Select office</label>
+        <select id="watchOffice">
+          <option>Registry</option>
+          <option>Admissions</option>
+          <option>Finance</option>
+          <option>ICT Support</option>
+          <option>Student Affairs</option>
+          <option>Library</option>
+        </select>
+        <div class="stat-grid" style="margin-top:16px">
+          <div class="stat-card"><div class="stat-top">Now serving</div>
+          <div class="stat-number" id="nowServing">—</div>
+          <div class="stat-note">Current ticket</div></div>
+          <div class="stat-card">
+            <div class="stat-top">Waiting</div>
+            <div class="stat-number" id="waitingCount">—</div>
+            <div class="stat-note">In the queue</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">Queue status</div>
+            <div class="stat-number" style="font-size:19px" id="queueStatus">—</div>
+            <div class="stat-note">Right now</div>
+          </div>
+        </div>
+        <div class="section-label">Waiting tickets</div>
+        <ul class="queue-list" id="waitingList"><li class="empty">Waiting for queue updates…</li>
+        </ul>
+      </section>
+
+      <section class="card span-12">
+        <div class="card-head">
+          <div>
+            <h2>Track my ticket</h2>
+            <p class="card-sub">Enter the ticket ID you received when you joined the queue.</p>
+          </div><span class="tag gray">TICKET STATUS</span>
+        </div>
+        <div class="form-grid">
+          <div><label for="ticketId">Ticket ID</label>
+            <input id="ticketId" placeholder="Paste your ticket ID">
+          </div>
+          <div style="display:flex;align-items:flex-end">
+            <button id="trackBtn" class="btn btn-block" type="button">Track ticket</button>
+          </div>
+        </div>
+        <div id="trackResult" class="result hidden" aria-live="polite"></div>
+        <div id="queuePositionCard" class="queue-position-card hidden" aria-live="polite">
+          <div class="queue-position-label">Your current queue position</div>
+          <div class="queue-position-number" id="queuePositionNumber">—</div>
+          <div class="queue-position-detail" id="queuePositionDetail">Track your ticket to see your place in line.</div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- STAFF LOGIN -->
+  <section id="loginView" class="hidden">
+    <div class="staff-login-wrap">
+      <div class="card">
+        <div class="login-mark">
+          <img src="logo.png" width="75px" height="50px">
+        </div>
+        <div class="eyebrow" style="color:var(--blue)">STAFF WORKSPACE</div>
+        <h1 style="font-size:28px;letter-spacing:-.7px;margin:7px 0">Welcome back.</h1>
+        <p class="muted" style="margin-top:0">Sign in with your authorized staff account to open your queue dashboard.</p>
+        <form id="loginForm">
+          <label for="email">Staff email</label>
+          <input id="email" type="email" required autocomplete="username" placeholder="name@firebase.ac.mw">
+          <label for="password">Password</label>
+          <input id="password" type="password" required autocomplete="current-password" placeholder="Enter your password">
+          <button class="btn btn-block" id="loginBtn" type="submit">Sign in to dashboard →</button>
+        </form>
+        <div id="loginMessage" class="result hidden" aria-live="polite"></div>
+        <button class="btn ghost btn-block" id="backToStudent" type="button">Back to student portal</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAFF DASHBOARD: only shown for an email/password user -->
+  <section id="staffView" class="hidden">
+    <div class="staff-layout">
+      <aside class="sidebar">
+        <div class="brand" style="margin:2px 4px 25px">
+          <div class="brand-mark"><img src="logo.png" width="70px" height="40px"></div>
+          <div>
+            <div class="brand-name" style="font-size:14px">Staff Console</div>
+            <div class="brand-sub">Queue management</div>
+          </div>
+        </div>
+        <div class="sidebar-label">Workspace</div>
+        <div class="nav-item active">
+          <span class="nav-symbol">▦</span> Dashboard</div>
+        <div class="nav-item">
+          <span class="nav-symbol">☷</span> Waiting queue</div>
+        <div class="nav-item">
+          <span class="nav-symbol">✓</span> Service activity</div>
+        <div class="sidebar-label" style="margin-top:25px">Account</div>
+        <div class="nav-item"><span class="nav-symbol">◉</span> Staff profile</div>
+        <p class="field-help" style="margin:20px 8px 4px">Only manage the office assigned to your role.</p>
+      </aside>
+
+      <div class="staff-main">
+        <div class="staff-top">
+          <div><h1>Dashboard</h1><p id="staffWelcome">Welcome to your queue workspace.</p></div>
+          <div class="staff-tools"><select id="staffOffice" aria-label="Manage office">
+            <option>Registry</option>
+            <option>Admissions</option>
+            <option>Finance</option>
+            <option>ICT Support</option>
+            <option>Student Affairs</option>
+            <option>Library</option>
+          </select>
+          <button id="logoutBtn" class="btn ghost small" type="button">Sign out</button>
+        </div>
+        </div>
+        <div id="staffNotice" class="notice hidden"></div>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-top">Waiting students <span class="stat-icon">◷</span></div>
+          <div class="stat-number" id="staffWaitingCount">0</div>
+          <div class="stat-note">Awaiting assistance</div></div>
+          <div class="stat-card">
+            <div class="stat-top">Now serving <span class="stat-icon">➜</span></div>
+            <div class="stat-number" id="staffServingNumber">—</div>
+            <div class="stat-note">Active ticket</div>
+          </div>
+          <div class="stat-card"><div class="stat-top">Completed today <span class="stat-icon">✓</span>
+          </div>
+          <div class="stat-number" id="staffCompletedCount">0</div>
+          <div class="stat-note">Marked complete in this queue</div></div>
+        </div>
+
+        <div class="grid">
+          <section class="span-5">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Current student</h2>
+                  <p class="card-sub">The ticket currently being handled.</p></div>
+                  <span class="tag blue" id="servingTag">IN SERVICE</span>
+                </div>
+              <div class="current-ticket">
+                <div class="muted">NOW SERVING</div>
+                <div class="big-number" id="currentTicketNumber">—</div>
+                <div class="name" id="currentStudentName">No active ticket</div>
+                <div class="muted" id="currentStudentMeta" style="font-size:12px;margin-top:5px">Call the next student when ready.</div>
+                <div class="ticket-actions">
+                  <button id="completeCurrent" class="btn" type="button">✓ Complete</button>
+                  <button id="skipCurrent" class="btn secondary" type="button">Skip ticket</button>
+                </div>
+              </div>
+              <button id="callNext" class="btn btn-block" type="button">Call next student →</button>
+              <button id="refreshStaff" class="btn ghost btn-block" type="button">↻ Refresh queue</button>
+              <p id="staffMessage" class="muted" aria-live="polite" style="font-size:12px;margin-bottom:0"></p>
+            </div>
+          </section>
+
+          <section class="span-7">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Queue overview</h2>
+                  <p class="card-sub">Tickets for the selected office, ordered by arrival.</p>
+                </div>
+                <span class="tag gray" id="staffQueueCount">0 tickets</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Ticket</th>
+                      <th>Student</th>
+                      <th>Arrived</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="staffTickets">
+                    <tr>
+                      <td colspan="4" class="muted">Loading queue…</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>Copyright © 2026 ShaoRmVs Queue Smart App. All rights reserved by the copyright owner.</footer>
+<!--  FIRE BASE -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getDatabase, ref, get, onValue, push, set, update } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBYDpW9BElfrjx4wEotewhlMCPcZy_zOxk",
+  authDomain: "shaothaffie-queue-web-app.firebaseapp.com",
+  databaseURL: "https://shaothaffie-queue-web-app-default-rtdb.firebaseio.com",
+  projectId: "shaothaffie-queue-web-app",
+  storageBucket: "shaothaffie-queue-web-app.firebasestorage.app",
+  messagingSenderId: "691358661742",
+  appId: "1:691358661742:web:57d284713252f7d6e6ba7f",
+  measurementId: "G-WE14CMYMR0"
+};
+//tizyambitse zi js code ... kupanga ma variables
+const $ = id => document.getElementById(id);
+const offices = ["Registry","Admissions","Finance","ICT Support","Student Affairs","Library"];
+let app, auth, db, currentUser = null, queueUnsubscribe = null, staffUnsubscribe = null;
+let activeQueueTickets = [];
+
+function officeKey(name) {
+  return String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+}
+function show(el, message, error=false) {
+  el.textContent = message;
+  el.classList.remove("hidden");
+  el.classList.toggle("error", error);
+}
+function setConnection(message, online=false) {
+  $("connectionText").textContent = message;
+  $("connectionDot").classList.toggle("online", online);
+}
+function setStaffMessage(message) { $("staffMessage").textContent = message; }
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function setView(view) {
+  $("studentView").classList.toggle("hidden", view !== "student");
+  $("loginView").classList.toggle("hidden", view !== "login");
+  $("staffView").classList.toggle("hidden", view !== "staff");
+  $("staffAccessBtn").classList.toggle("hidden", view === "staff");
+  $("studentAccessBtn").classList.toggle("hidden", view !== "staff");
+}
+function isStaffSession() {
+  return !!currentUser && !currentUser.isAnonymous && !!currentUser.email;
+}
+function queuePath(office) { return "queues/" + officeKey(office) + "/tickets"; }
+
+// Free in-app + browser notifications. These are local to this browser; they do not send SMS.
+const NOTIFICATION_STORAGE_KEY = "firebaseSmartQueueNotifications_v1";
+let appNotifications = [];
+let trackedTicketUnsubscribe = null;
+let trackedQueueUnsubscribe = null;
+let trackedTicketId = null;
+let trackedTicketOfficeKey = null;
+let trackedTicketCreatedAt = null;
+let lastTrackedStatus = null;
+let nearTurnSoundPlayed = false;
+let calledSoundPlayed = false;
+let audioContext = null;
+let ringingEnabled = false;
+try {
+  const saved = JSON.parse(localStorage.getItem(NOTIFICATION_STORAGE_KEY) || "[]");
+  if (Array.isArray(saved)) appNotifications = saved.slice(0, 30);
+} catch (_) { appNotifications = []; }
+function saveNotifications() {
+  try { localStorage.setItem(NOTIFICATION_STORAGE_KEY, JSON.stringify(appNotifications.slice(0, 30))); } catch (_) {}
+}
+function renderNotifications() {
+  const list = $("notificationList");
+  const count = $("notificationCount");
+  const unread = appNotifications.filter(n => !n.read).length;
+  count.textContent = String(unread);
+  count.classList.toggle("hidden", unread === 0);
+  if (!appNotifications.length) {
+    list.innerHTML = '<div class="empty">No notifications yet. Track a ticket to receive status alerts.</div>';
+    return;
+  }
+  list.innerHTML = appNotifications.map((n, i) => `<div class="notification-item"><strong>${escapeHtml(n.title)}</strong>
+  <div>${escapeHtml(n.message)}</div>
+  <div class="notification-meta">${escapeHtml(n.time || "")}</div></div>`).join("");
+}
+function addNotification(title, message, ticketNumber) {
+  const item = { title, message, ticketNumber: ticketNumber || "", time: new Date().toLocaleString(), read: false };
+  appNotifications.unshift(item);
+  appNotifications = appNotifications.slice(0, 30);
+  saveNotifications();
+  renderNotifications();
+  const panel = $("notificationPanel");
+  // Show an in-app toast even when the notification panel is closed.
+  let toast = $("notificationToast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "notificationToast";
+    toast.style.cssText = "position:fixed;right:18px;bottom:18px;max-width:min(390px,calc(100vw - 36px));background:#102b50;color:#fff;padding:14px 16px;border-radius:13px;box-shadow:0 12px 32px #102b5040;z-index:40;font-size:13px";
+    toast.setAttribute("role", "status");
+    document.body.appendChild(toast);
+  }
+  toast.textContent = title + " — " + message;
+  toast.classList.remove("hidden");
+  clearTimeout(toast._hideTimer);
+  toast._hideTimer = setTimeout(() => toast.classList.add("hidden"), 6500);
+  if ("Notification" in window && Notification.permission === "granted" && document.hidden) {
+    try { new Notification(title, { body: message, tag: "firebase-queue-" + (ticketNumber || "update") }); } catch (e) { console.warn("Browser notification failed", e); }
+  }
+}
+// Browser sound is free. A user click is required to unlock audio in most browsers.
+async function enableRingingSound() {
+  const message = $("ringingPermissionMessage");
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) { message.textContent = "This browser does not support sound alerts. In-app notifications will still work."; return; }
+    if (!audioContext) audioContext = new AudioContextClass();
+    if (audioContext.state === "suspended") await audioContext.resume();
+    ringingEnabled = true;
+    message.textContent = "Ringing sound enabled. You will hear a short ring when 2 tickets remain and again when your ticket is called.";
+    playQueueRing(); // short test ring after the user's click
+  } catch (error) {
+    message.textContent = "Could not enable sound. Check your device volume and browser permissions.";
+    console.warn("Could not enable queue sound:", error);
+  }
+}
+function playQueueRing() {
+  if (!ringingEnabled || !audioContext) return;
+  try {
+    if (audioContext.state === "suspended") audioContext.resume();
+    const now = audioContext.currentTime;
+    // Two short, pleasant tones; no audio file or paid service is required.
+    [0, 0.28].forEach((offset, index) => {
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = index === 0 ? 880 : 1046.5;
+      gain.gain.setValueAtTime(0.0001, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + offset + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.2);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start(now + offset);
+      oscillator.stop(now + offset + 0.22);
+    });
+  } catch (error) { console.warn("Queue sound failed:", error); }
+}
+
+function updateQueuePosition(ticket, allTickets, ticketId) {
+  const card = $("queuePositionCard");
+  const numberEl = $("queuePositionNumber");
+  const detailEl = $("queuePositionDetail");
+  if (!ticket || !card || !numberEl || !detailEl) return;
+
+  const status = String(ticket.status || "waiting").toLowerCase();
+  card.classList.remove("hidden");
+
+  if (status === "serving") {
+    numberEl.textContent = "NOW";
+    detailEl.textContent = "Your ticket " + (ticket.ticketNumber || ticketId) + " is being served. Please go to the office.";
+    return;
+  }
+  if (status === "completed") {
+    numberEl.textContent = "✓";
+    detailEl.textContent = "Your ticket " + (ticket.ticketNumber || ticketId) + " is completed.";
+    return;
+  }
+  if (status === "skipped") {
+    numberEl.textContent = "—";
+    detailEl.textContent = "Your ticket was skipped. Please contact the office staff.";
+    return;
+  }
+  if (status !== "waiting") {
+    numberEl.textContent = "—";
+    detailEl.textContent = "Ticket status: " + status + ".";
+    return;
+  }
+
+  if (!Array.isArray(allTickets) || allTickets.length === 0) {
+    numberEl.textContent = "…";
+    detailEl.textContent = "Updating your live queue position…";
+    return;
+  }
+
+  const createdAt = Number(ticket.createdAt || 0);
+  const waitingAhead = allTickets.filter(t =>
+    t &&
+    t.ticketId !== ticketId &&
+    String(t.status || "waiting").toLowerCase() === "waiting" &&
+    (Number(t.createdAt || 0) < createdAt ||
+      (Number(t.createdAt || 0) === createdAt && String(t.ticketId || "") < String(ticketId || "")))
+  ).length;
+  const position = waitingAhead + 1;
+  numberEl.textContent = String(position);
+  detailEl.textContent = position === 1
+    ? "You are next in line at " + (ticket.office || "your selected office") + "."
+    : "There " + (waitingAhead === 1 ? "is " : "are ") + waitingAhead + " waiting " + (waitingAhead === 1 ? "ticket" : "tickets") + " ahead of you.";
+}
+
+function stopTrackingTicket() {
+  if (trackedTicketUnsubscribe) trackedTicketUnsubscribe();
+  if (trackedQueueUnsubscribe) trackedQueueUnsubscribe();
+  trackedTicketUnsubscribe = null;
+  trackedQueueUnsubscribe = null;
+  trackedTicketId = null;
+  trackedTicketOfficeKey = null;
+  trackedTicketCreatedAt = null;
+  lastTrackedStatus = null;
+  nearTurnSoundPlayed = false;
+  calledSoundPlayed = false;
+}
+function trackTicketLive(id, officeKeyValue, initialStatus, ticketNumber) {
+  if (!db || !id || !officeKeyValue) return;
+  if (trackedTicketId === id && trackedTicketOfficeKey === officeKeyValue) return;
+  stopTrackingTicket();
+  trackedTicketId = id;
+  trackedTicketOfficeKey = officeKeyValue;
+  lastTrackedStatus = initialStatus || null;
+  nearTurnSoundPlayed = false;
+  calledSoundPlayed = false;
+  trackedTicketUnsubscribe = onValue(ref(db, "queues/" + officeKeyValue + "/tickets/" + id), snap => {
+    const ticket = snap.val();
+    if (!ticket) return;
+    trackedTicketCreatedAt = ticket.createdAt || trackedTicketCreatedAt;
+    const currentStatus = ticket.status || "waiting";
+    const previousStatus = lastTrackedStatus;
+    lastTrackedStatus = currentStatus;
+    updateQueuePosition(ticket, null, id);
+    if (!previousStatus || currentStatus === previousStatus) return;
+    const number = ticket.ticketNumber || ticketNumber || id;
+    const messages = {
+      serving: ["Your turn is now!", "Ticket " + number + " is being served. Please go to the selected office."],
+      completed: ["Service completed", "Ticket " + number + " has been marked completed."],
+      skipped: ["Ticket skipped", "Ticket " + number + " was skipped. Please contact the office staff if you think this is a mistake."],
+      waiting: ["Ticket updated", "Ticket " + number + " is waiting in the queue."]
+    };
+    const content = messages[currentStatus];
+    if (content) addNotification(content[0], content[1], number);
+    if (currentStatus === "serving" && !calledSoundPlayed) {
+      calledSoundPlayed = true;
+      playQueueRing();
+    }
+  }, error => console.warn("Live ticket notification listener:", error));
+
+  // Watch the full office queue and ring once when exactly two waiting tickets are ahead.
+  trackedQueueUnsubscribe = onValue(ref(db, "queues/" + officeKeyValue + "/tickets"), snap => {
+    const allTickets = Object.values(snap.val() || {});
+    const mine = allTickets.find(t => t && t.ticketId === id);
+    if (!mine) return;
+    updateQueuePosition(mine, allTickets, id);
+    if ((mine.status || "waiting") !== "waiting") return;
+    const createdAt = mine.createdAt || trackedTicketCreatedAt;
+    if (!createdAt) return;
+    const ahead = allTickets.filter(t => t && (t.status || "waiting") === "waiting" && (t.createdAt || 0) < createdAt).length;
+    if (ahead <= 2 && !nearTurnSoundPlayed) {
+      nearTurnSoundPlayed = true;
+      addNotification("Your turn is approaching", "Ticket " + (mine.ticketNumber || ticketNumber || id) + " has " + ahead + " waiting ticket(s) ahead. Please get ready.", mine.ticketNumber || ticketNumber || id);
+      playQueueRing();
+    }
+  }, error => console.warn("Live queue proximity listener:", error));
+}
+$("notificationBtn").addEventListener("click", () => {
+  const panel = $("notificationPanel");
+  const opening = panel.classList.contains("hidden");
+  panel.classList.toggle("hidden", !opening);
+  $("notificationBtn").setAttribute("aria-expanded", String(opening));
+  if (opening) { appNotifications = appNotifications.map(n => ({...n, read:true})); saveNotifications(); renderNotifications(); }
+});
+$("closeNotifications").addEventListener("click", () => {
+  $("notificationPanel").classList.add("hidden");
+  $("notificationBtn").setAttribute("aria-expanded", "false");
+});
+$("clearNotifications").addEventListener("click", () => { appNotifications = []; saveNotifications(); renderNotifications(); });
+$("enableBrowserNotifications").addEventListener("click", async () => {
+  const message = $("notificationPermissionMessage");
+  if (!("Notification" in window)) { message.textContent = "This browser does not support desktop notifications. In-app alerts will still work."; return; }
+  if (!window.isSecureContext) { message.textContent = "Browser alerts require HTTPS or localhost. In-app alerts can still work from this page."; return; }
+  try {
+    const permission = await Notification.requestPermission();
+    message.textContent = permission === "granted" ? "Browser alerts enabled on this device." : permission === "denied" ? "Browser alerts are blocked in browser settings. In-app alerts will still work." : "Permission was not granted. You can enable it later in browser settings.";
+  } catch (_) { message.textContent = "Could not request browser permission. In-app alerts will still work."; }
+});
+$("enableRinging").addEventListener("click", enableRingingSound);
+renderNotifications();
+
+try {
+  app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db = getDatabase(app);
+
+  onAuthStateChanged(auth, async user => {
+    currentUser = user;
+    if (isStaffSession()) {
+      $("staffWelcome").textContent = "Welcome, " + (user.displayName || user.email) + ". Here's your queue today.";
+      setView("staff");
+      startStaffQueue();
+      setConnection("Staff session connected", true);
+    } else {
+      stopStaffQueue();
+      setView("student");
+      setConnection(user ? "Connected to firebase" : "Connecting…", !!user);
+      if (!user) {
+        try { await signInAnonymously(auth); }
+        catch (e) { setConnection("firebase sign-in failed"); show($("ticketResult"), "firebase sign-in failed: " + e.message, true); }
+      }
+    }
+    watchPublicQueue();
+  });
+} catch (e) {
+  setConnection("firebase initialization error");
+  show($("ticketResult"), "firebase initialization error: " + e.message, true);
+}
+
+function watchPublicQueue() {
+  if (!db) return;
+  if (queueUnsubscribe) queueUnsubscribe();
+  const office = $("watchOffice").value;
+  queueUnsubscribe = onValue(ref(db, queuePath(office)), snap => {
+    const data = snap.val() || {};
+    const tickets = Object.values(data).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+    const current = tickets.find(t => t.status === "serving");
+    const waiting = tickets.filter(t => t.status === "waiting");
+    $("nowServing").textContent = current?.ticketNumber || "—";
+    $("waitingCount").textContent = String(waiting.length);
+    $("queueStatus").textContent = current ? "Serving" : waiting.length ? "Waiting" : "Quiet";
+    // Public queue shows ticket numbers only, not student names or phone numbers.
+    $("waitingList").innerHTML = waiting.slice(0,8).map(t =>
+      `<li><span><span class="queue-ticket">${escapeHtml(t.ticketNumber || "Ticket")}</span><div class="queue-meta">Waiting for service</div></span><span class="tag amber">Waiting</span></li>`
+    ).join("") || '<li class="empty">No students are waiting at this office.</li>';
+  }, error => {
+    setConnection("Queue access needs checking", false);
+    $("waitingList").innerHTML = '<li class="empty">Could not load queue. Check internet connection.</li>';
+    console.error("Public queue listener:", error);
+  });
+}
+$("watchOffice").addEventListener("change", watchPublicQueue);
+$("office").addEventListener("change", () => {
+  $("watchOffice").value = $("office").value;
+  watchPublicQueue();
+});
+
+$("ticketForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!db || !auth?.currentUser) { show($("ticketResult"), "firebase is not ready yet. Please try again.", true); return; }
+  const button = $("getTicket");
+  button.disabled = true;
+  try {
+    const name = $("name").value.trim();
+    const phone = $("phone").value.trim();
+    const office = $("office").value;
+    if (!name || !phone) throw new Error("Enter your name and phone number.");
+    const ticketRef = push(ref(db, queuePath(office)));
+    const ticketId = ticketRef.key;
+    const ticketNumber = office.substring(0,3).toUpperCase() + "-" + Date.now().toString().slice(-5);
+    const ticket = {
+      name, phone, office, officeKey: officeKey(office), ticketNumber, ticketId,
+      status: "waiting", createdAt: Date.now(), smsConsent: $("smsConsent").checked
+    };
+    await set(ticketRef, ticket);
+    await set(ref(db, "ticketLookup/" + ticketId), {
+      office, officeKey: officeKey(office), ticketId
+    });
+    $("ticketId").value = ticketId;
+    $("watchOffice").value = office;
+    watchPublicQueue();
+    trackTicketLive(ticketId, officeKey(office), "waiting", ticketNumber);
+    const queueSnapshot = await get(ref(db, queuePath(office)));
+    const queueTickets = Object.values(queueSnapshot.val() || {});
+    const createdTicket = queueTickets.find(t => t && t.ticketId === ticketId) || ticket;
+    updateQueuePosition(createdTicket, queueTickets, ticketId);
+    addNotification("Ticket created", "Your ticket " + ticketNumber + " is waiting at " + office + ". Keep this page open for live alerts.", ticketNumber);
+    show($("ticketResult"), "Your ticket is " + ticketNumber + ". Save this ticket ID: " + ticketId + ". Live status alerts are enabled in this browser while this page is open.");
+  } catch (error) {
+    console.error(error);
+    show($("ticketResult"), "Could not create ticket: " + error.message + ". If Firebase reports permission denied, the Database Rules need to allow the intended ticket operation safely.", true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$("trackBtn").addEventListener("click", async () => {
+  if (!db) { show($("trackResult"), "firebase is not connected.", true); return; }
+  const id = $("ticketId").value.trim();
+  if (!id) { show($("trackResult"), "Enter your ticket ID first.", true); return; }
+  try {
+    const lookupSnap = await get(ref(db, "ticketLookup/" + id));
+    const lookup = lookupSnap.val();
+    if (!lookup?.officeKey) { show($("trackResult"), "Ticket not found. Check the ticket ID and try again.", true); return; }
+    const ticketSnap = await get(ref(db, "queues/" + lookup.officeKey + "/tickets/" + id));
+    const ticket = ticketSnap.val();
+    if (!ticket) { show($("trackResult"), "Ticket record not found. The ticket may have been removed.", true); return; }
+    trackTicketLive(id, lookup.officeKey, ticket.status || "waiting", ticket.ticketNumber || id);
+    const allSnap = await get(ref(db, "queues/" + lookup.officeKey + "/tickets"));
+    const all = Object.values(allSnap.val() || {});
+    updateQueuePosition(ticket, all, id);
+    const ahead = all.filter(t =>
+      t && t.ticketId !== id && (t.status || "waiting") === "waiting" &&
+      (Number(t.createdAt || 0) < Number(ticket.createdAt || 0) ||
+       (Number(t.createdAt || 0) === Number(ticket.createdAt || 0) && String(t.ticketId || "") < String(id)))
+    ).length;
+    const positionText = ticket.status === "waiting"
+      ? " Current queue position: " + (ahead + 1) + ". There are " + ahead + " waiting ticket(s) ahead of you."
+      : " Current status: " + ticket.status + ".";
+    show($("trackResult"), "Ticket " + (ticket.ticketNumber || id) + " ·" + positionText);
+  } catch (error) {
+    show($("trackResult"), "Could not track ticket: " + error.message, true);
+  }
+});
+
+$("staffAccessBtn").addEventListener("click", () => {
+  if (isStaffSession()) setView("staff");
+  else setView("login");
+});
+$("studentAccessBtn").addEventListener("click", () => setView("student"));
+$("backToStudent").addEventListener("click", () => setView("student"));
+
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!auth) { show($("loginMessage"), "firebase has not initialized.", true); return; }
+  const button = $("loginBtn");
+  button.disabled = true;
+  try {
+    await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
+    show($("loginMessage"), "Sign-in successful. Opening your dashboard…");
+    // onAuthStateChanged switches to staff view after Firebase confirms the session.
+  } catch (error) {
+    show($("loginMessage"), "Sign-in failed: " + error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+});
+$("logoutBtn").addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+    setView("student");
+    setConnection("Signed out", false);
+    await signInAnonymously(auth).catch(() => {});
+  } catch (error) { setStaffMessage("Sign-out failed: " + error.message); }
+});
+
+function stopStaffQueue() {
+  if (staffUnsubscribe) staffUnsubscribe();
+  staffUnsubscribe = null;
+  activeQueueTickets = [];
+}
+function startStaffQueue() {
+  if (!db || !isStaffSession()) return;
+  if (staffUnsubscribe) staffUnsubscribe();
+  const office = $("staffOffice").value;
+  staffUnsubscribe = onValue(ref(db, queuePath(office)), snap => {
+    const data = snap.val() || {};
+    activeQueueTickets = Object.entries(data).map(([id,t]) => ({...t, id}))
+      .sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+    renderStaffQueue();
+    setStaffMessage("Queue synced just now.");
+  }, error => {
+    setStaffMessage("Could not load this queue: " + error.message);
+    $("staffNotice").textContent = "Queue data could not be read. Check Firebase Database Rules and confirm this staff account is authorized for the selected office.";
+    $("staffNotice").classList.remove("hidden");
+  });
+}
+function renderStaffQueue() {
+  const waiting = activeQueueTickets.filter(t => t.status === "waiting");
+  const serving = activeQueueTickets.find(t => t.status === "serving");
+  const completed = activeQueueTickets.filter(t => t.status === "completed");
+  $("staffWaitingCount").textContent = waiting.length;
+  $("staffServingNumber").textContent = serving?.ticketNumber || "—";
+  $("staffCompletedCount").textContent = completed.length;
+  $("currentTicketNumber").textContent = serving?.ticketNumber || "—";
+  $("currentStudentName").textContent = serving?.name || "No active ticket";
+  $("currentStudentMeta").textContent = serving ? "Ticket is currently being served" : "Call the next student when ready.";
+  $("servingTag").textContent = serving ? "IN SERVICE" : "NO ACTIVE TICKET";
+  $("staffQueueCount").textContent = activeQueueTickets.length + (activeQueueTickets.length === 1 ? " ticket" : " tickets");
+  $("staffTickets").innerHTML = activeQueueTickets.map(t => {
+    const time = t.createdAt ? new Date(t.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}) : "—";
+    const status = String(t.status || "unknown").toLowerCase();
+    return `<tr><td><strong>${escapeHtml(t.ticketNumber || t.id)}</strong></td><td>${escapeHtml(t.name || "Student")}</td><td>${time}</td><td><span class="status-pill ${escapeHtml(status)}">${escapeHtml(status)}</span></td></tr>`;
+  }).join("") || '<tr><td colspan="4" class="muted">No tickets for this office yet.</td></tr>';
+}
+$("staffOffice").addEventListener("change", () => {
+  $("staffNotice").classList.add("hidden");
+  startStaffQueue();
+});
+$("refreshStaff").addEventListener("click", () => {
+  startStaffQueue();
+  setStaffMessage("Refreshing queue…");
+});
+
+async function changeCurrentTicket(action) {
+  if (!isStaffSession()) { setStaffMessage("Sign in with an authorized staff account first."); return; }
+  const office = $("staffOffice").value;
+  const basePath = queuePath(office);
+  const serving = activeQueueTickets.find(t => t.status === "serving");
+  const next = activeQueueTickets.find(t => t.status === "waiting");
+  try {
+    if (action === "callNext") {
+      if (serving) { setStaffMessage("Complete or skip the current ticket before calling the next student."); return; }
+      if (!next) { setStaffMessage("There are no waiting tickets in " + office + "."); return; }
+      await update(ref(db, basePath + "/" + next.id), {status:"serving", servingAt:Date.now()});
+      await update(ref(db, "ticketLookup/" + next.id), {status:"serving"}).catch(() => {});
+      setStaffMessage("Now serving " + next.ticketNumber + ".");
+    } else {
+      if (!serving) { setStaffMessage("There is no active ticket to " + (action === "complete" ? "complete." : "skip.")); return; }
+      const status = action === "complete" ? "completed" : "skipped";
+      const timestampField = action === "complete" ? "completedAt" : "skippedAt";
+      await update(ref(db, basePath + "/" + serving.id), {status, [timestampField]:Date.now()});
+      await update(ref(db, "ticketLookup/" + serving.id), {status}).catch(() => {});
+      setStaffMessage(serving.ticketNumber + " marked " + status + ".");
+    }
+  } catch (error) {
+    console.error(error);
+    setStaffMessage("Action failed: " + error.message + ". Check your Firebase Database Rules and staff permissions.");
+  }
+}
+$("callNext").addEventListener("click", () => changeCurrentTicket("callNext"));
+$("completeCurrent").addEventListener("click", () => changeCurrentTicket("complete"));
+$("skipCurrent").addEventListener("click", () => changeCurrentTicket("skip"));
+</script>
+</body>
+</html>
