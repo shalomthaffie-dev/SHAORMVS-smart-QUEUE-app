@@ -1400,7 +1400,7 @@ try {
     } else {
       stopStaffQueue();
       setView("student");
-      setConnection(user ? "Connected to firebase" : "Connecting…", !!user);
+      setConnection(user ? "Connected to ShaoRmVs" : "Connecting…", !!user);
       if (!user) {
         try { await signInAnonymously(auth); }
         catch (e) { setConnection("firebase sign-in failed"); show($("ticketResult"), "firebase sign-in failed: " + e.message, true); }
